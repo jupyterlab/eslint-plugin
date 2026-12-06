@@ -5,6 +5,7 @@
 
 import { ParserServices, TSESTree } from '@typescript-eslint/utils';
 import { walkFrom } from './ast';
+import { isTypeReference } from './type-services';
 import * as ts from 'typescript';
 
 export { walkFrom } from './ast';
@@ -476,12 +477,11 @@ export function typeExtendsLuminoWidget(
     if (symbol && isDeclaredInLuminoPackage(symbol, 'widgets')) {
       return true;
     }
-    const objectFlags = (current as ts.ObjectType).objectFlags ?? 0;
-    if (objectFlags & ts.ObjectFlags.Reference) {
+    if (isTypeReference(current)) {
       // `class StaticNotebook extends WindowedList<NotebookViewModel>` gives a
       // type *reference*, which is not `isClassOrInterface()`. Descend into
       // the generic target so the base chain stays walkable.
-      const target = (current as ts.TypeReference).target;
+      const target = current.target;
       if (target && target !== current) {
         queue.push(target);
       }
