@@ -40,3 +40,16 @@ export function getTypeServices(
 
   return { services, checker, getTSNode };
 }
+
+/**
+ * Returns true when `type` is a type reference, such as `Token<T>`, an array or
+ * a tuple. Only type references may be passed to `checker.getTypeArguments()`:
+ * TypeScript returns `[]` for any other type, but other engines, such as
+ * TypeScript 7's Go engine used by rslint, fail on them.
+ */
+export function isTypeReference(type: ts.Type): type is ts.TypeReference {
+  return (
+    !!(type.flags & ts.TypeFlags.Object) &&
+    !!((type as ts.ObjectType).objectFlags & ts.ObjectFlags.Reference)
+  );
+}
