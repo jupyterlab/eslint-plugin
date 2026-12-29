@@ -5,6 +5,7 @@
 
 import { ASTUtils, TSESLint, TSESTree } from '@typescript-eslint/utils';
 import * as ts from 'typescript';
+import { isTypeReference } from './type-services';
 
 export type JupyterPluginKind =
   | 'frontend'
@@ -343,8 +344,11 @@ export function getPluginKindFromTsType(
   // Handle IPlugin<T, ...> interface from @lumino/application
   if (name === 'IPlugin' || targetName === 'IPlugin') {
     try {
-      const typeRef = type as ts.TypeReference;
-      const typeArgs = checker.getTypeArguments(typeRef);
+      // A non-generic `IPlugin`, such as `ISettingRegistry.IPlugin`, has no
+      // type arguments.
+      const typeArgs = isTypeReference(type)
+        ? checker.getTypeArguments(type)
+        : [];
       if (typeArgs && typeArgs.length > 0) {
         const firstArg = typeArgs[0];
         const firstArgSymbol = firstArg.aliasSymbol ?? firstArg.getSymbol();

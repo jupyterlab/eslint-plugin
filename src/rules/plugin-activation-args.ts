@@ -13,7 +13,7 @@ import {
   isNullableAnnotation,
   TokenEntry
 } from '../utils/plugin-utils';
-import { getTypeServices } from '../utils/type-services';
+import { getTypeServices, isTypeReference } from '../utils/type-services';
 import { createRule } from '../utils/create-rule';
 
 interface ActivateFunctionInfo {
@@ -265,9 +265,9 @@ const jupyterPluginActivationArgs = createRule({
           return null;
         }
         const tokenType = checker.getTypeAtLocation(tsNode);
-        const typeArgs = checker.getTypeArguments(
-          tokenType as ts.TypeReference
-        );
+        const typeArgs = isTypeReference(tokenType)
+          ? checker.getTypeArguments(tokenType)
+          : [];
         if (typeArgs && typeArgs.length > 0) {
           return typeArgs[0];
         }

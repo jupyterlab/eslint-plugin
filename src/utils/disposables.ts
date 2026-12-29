@@ -6,6 +6,7 @@
 import { ParserServices, TSESLint, TSESTree } from '@typescript-eslint/utils';
 import * as ts from 'typescript';
 import { getJupyterPluginKind } from './plugin-utils';
+import { isTypeReference } from './type-services';
 
 const DISPOSABLE_INTERFACE_NAMES = ['IDisposable', 'IObservableDisposable'];
 
@@ -1424,8 +1425,8 @@ function getParameterTypeForArgument(
       // A tuple rest parameter still names each position, as in jest's
       // `new (...args: [IOptions, IKernelConnection | null]) => T`, so index
       // into it rather than collapsing to the union of its elements.
-      if (checker.isTupleType(type)) {
-        const elements = checker.getTypeArguments(type as ts.TypeReference);
+      if (checker.isTupleType(type) && isTypeReference(type)) {
+        const elements = checker.getTypeArguments(type);
         // The rest parameter is always last, so `index` is its position and
         // the argument lands at that offset into the tuple. Without this,
         // `(a: number, ...rest: [D, X])` maps the first rest argument to `X`.
